@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PatIzim.Data;
 using PatIzim.Models.Entities;
+using PatIzim.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IClinicManagementService, ClinicManagementService>();
+builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

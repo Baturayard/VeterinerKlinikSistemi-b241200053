@@ -8,10 +8,8 @@
 
   <ItemGroup>
     <Folder Include="Controllers\Api\" />
-    <Folder Include="DTOs\" />
     <Folder Include="Mcp\" />
     <Folder Include="Models\ViewModels\" />
-    <Folder Include="Services\" />
   </ItemGroup>
 
   <ItemGroup>
