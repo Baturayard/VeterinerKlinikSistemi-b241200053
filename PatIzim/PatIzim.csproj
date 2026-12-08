@@ -9,7 +9,6 @@
   <ItemGroup>
     <Folder Include="Controllers\Api\" />
     <Folder Include="Mcp\" />
-    <Folder Include="Models\ViewModels\" />
   </ItemGroup>
 
   <ItemGroup>
