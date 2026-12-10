@@ -1,0 +1,73 @@
+﻿@model List<PatIzim.Models.Entities.Service>
+@{
+    ViewData["Title"] = "Hizmet Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Hizmetler</h2>
+    <div class="d-flex gap-2">
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary">&larr; Admin Paneline Dön</a>
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Hizmet</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Hizmet Adı</th>
+                    <th>Süre</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="@(item.IsActive ? "" : "table-light text-muted")">
+                        <td>
+                            <div class="fw-semibold">@item.Name</div>
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <small class="text-muted">@item.Description</small>
+                            }
+                        </td>
+                        <td>@item.DurationMinutes dk</td>
+                        <td>@item.Price.ToString("N2") TL</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Pasif</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+
+                            <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post" class="d-inline">
+                                @if (item.IsActive)
+                                {
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">Pasife Al</button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Aktife Al</button>
+                                }
+                            </form>
+
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu hizmeti silmek istediğinize emin misiniz? (Geçmiş randevusu varsa silinmez, pasife alınır.)');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

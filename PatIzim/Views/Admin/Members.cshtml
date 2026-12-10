@@ -1,0 +1,67 @@
+﻿@model List<AdminMemberListItemViewModel>
+@{
+    ViewData["Title"] = "Kayıtlı Üyeler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Kayıtlı Üyeler (Hayvan Sahipleri)</h2>
+        <small class="text-muted">Sistemde kayıtlı toplam @Model.Count üye</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">&larr; Admin Paneline Dön</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>E-posta</th>
+                    <th>Evcil Hayvanları</th>
+                    <th>Randevu</th>
+                    <th>Kayıt Tarihi</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-muted text-center py-4">Henüz kayıtlı üye bulunmamaktadır.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var member in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@member.FullName</td>
+                            <td>@member.Email</td>
+                            <td>
+                                @if (member.PetNames.Count == 0)
+                                {
+                                    <span class="text-muted small">Kayıt yok</span>
+                                }
+                                else
+                                {
+                                    @foreach (var petName in member.PetNames)
+                                    {
+                                        <span class="badge bg-light text-dark border me-1">@petName</span>
+                                    }
+                                }
+                            </td>
+                            <td>@member.AppointmentCount</td>
+                            <td>@member.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                            <td class="text-end">
+                                <a asp-action="Pets" asp-route-ownerId="@member.Id" class="btn btn-sm btn-outline-primary">
+                                    Hayvanlarını Gör (@member.PetNames.Count)
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

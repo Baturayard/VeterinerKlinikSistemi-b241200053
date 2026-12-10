@@ -1,0 +1,100 @@
+﻿@model VetAvailabilityPageViewModel
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">@Model.VeterinarianName - Müsaitlik Saatleri</h2>
+        <small class="text-muted">Haftalık çalışma aralıklarını yönetin</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">&larr; Veterinerlere Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light fw-semibold">Yeni Müsaitlik Ekle</div>
+            <div class="card-body">
+                <form asp-action="AddAvailability" method="post">
+                    <input asp-for="VeterinarianId" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="DayOfWeek" class="form-label"></label>
+                        <select asp-for="DayOfWeek" class="form-select">
+                            <option value="@DayOfWeek.Monday">Pazartesi</option>
+                            <option value="@DayOfWeek.Tuesday">Salı</option>
+                            <option value="@DayOfWeek.Wednesday">Çarşamba</option>
+                            <option value="@DayOfWeek.Thursday">Perşembe</option>
+                            <option value="@DayOfWeek.Friday">Cuma</option>
+                            <option value="@DayOfWeek.Saturday">Cumartesi</option>
+                            <option value="@DayOfWeek.Sunday">Pazar</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label asp-for="StartTime" class="form-label"></label>
+                            <input asp-for="StartTime" type="time" class="form-control" />
+                            <span asp-validation-for="StartTime" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="EndTime" class="form-label"></label>
+                            <input asp-for="EndTime" type="time" class="form-control" />
+                            <span asp-validation-for="EndTime" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light fw-semibold">Tanımlı Çalışma Saatleri</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Gün</th>
+                            <th>Saat Aralığı</th>
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.ExistingAvailabilities.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="3" class="text-muted text-center py-3">Henüz müsaitlik tanımlanmamış.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model.ExistingAvailabilities)
+                            {
+                                <tr>
+                                    <td>@VetAvailabilityPageViewModel.GetTurkishDayName(item.DayOfWeek)</td>
+                                    <td>@item.StartTime.ToString("HH:mm") - @item.EndTime.ToString("HH:mm")</td>
+                                    <td class="text-end">
+                                        <form asp-action="DeleteAvailability" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="veterinarianId" value="@Model.VeterinarianId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

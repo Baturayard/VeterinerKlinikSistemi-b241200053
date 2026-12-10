@@ -1,0 +1,79 @@
+﻿@model AdminPetsPageViewModel
+@{
+    ViewData["Title"] = "Evcil Hayvanlar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">
+            @if (!string.IsNullOrWhiteSpace(Model.FilteredOwnerName))
+            {
+                <span>@Model.FilteredOwnerName - Evcil Hayvanları</span>
+            }
+            else
+            {
+                <span>Tüm Evcil Hayvanlar</span>
+            }
+        </h2>
+        <small class="text-muted">Toplam @Model.Pets.Count kayıt listeleniyor</small>
+    </div>
+    <div class="d-flex gap-2">
+        @if (!string.IsNullOrWhiteSpace(Model.FilteredOwnerId))
+        {
+            <a asp-action="Pets" class="btn btn-outline-primary">Tüm Hayvanları Göster</a>
+            <a asp-action="Members" class="btn btn-outline-secondary">&larr; Üyelere Dön</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">&larr; Admin Paneline Dön</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Hayvan Adı</th>
+                    <th>Tür / Irk</th>
+                    <th>Doğum Tarihi</th>
+                    <th>Kilo</th>
+                    <th>Sahibi</th>
+                    <th>Aşı / Randevu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Pets.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-muted text-center py-4">Kayıtlı evcil hayvan bulunamadı.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var pet in Model.Pets)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@pet.Name</td>
+                            <td>
+                                @pet.Species
+                                @if (!string.IsNullOrWhiteSpace(pet.Breed))
+                                {
+                                    <span class="text-muted">/ @pet.Breed</span>
+                                }
+                            </td>
+                            <td>@(pet.BirthDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td>@pet.WeightKg.ToString("0.##") kg</td>
+                            <td>
+                                <div>@pet.OwnerName</div>
+                                <small class="text-muted">@pet.OwnerEmail</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-info text-dark me-1">@pet.VaccinationCount Aşı</span>
+                                <span class="badge bg-secondary">@pet.AppointmentCount Randevu</span>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

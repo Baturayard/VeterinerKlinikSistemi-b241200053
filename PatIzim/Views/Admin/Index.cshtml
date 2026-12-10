@@ -1,0 +1,117 @@
+﻿@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Admin Paneli</h2>
+        <small class="text-muted">Klinik, hizmet, hekim ve randevu genel özeti</small>
+    </div>
+    <a asp-action="EditClinic" class="btn btn-outline-primary">Klinik Bilgilerini Düzenle</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4 col-lg">
+        <div class="card shadow-sm border-start border-primary border-4 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Aktif Hizmetler</div>
+                <div class="fs-3 fw-bold">@Model.ActiveServiceCount</div>
+                <a asp-controller="Services" asp-action="Index" class="small">Yönet &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg">
+        <div class="card shadow-sm border-start border-success border-4 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Aktif Veterinerler</div>
+                <div class="fs-3 fw-bold">@Model.ActiveVeterinarianCount</div>
+                <a asp-controller="Veterinarians" asp-action="Index" class="small">Yönet &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg">
+        <div class="card shadow-sm border-start border-dark border-4 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Kayıtlı Üyeler</div>
+                <div class="fs-3 fw-bold">@Model.TotalMemberCount</div>
+                <a asp-action="Members" class="small">Görüntüle &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg">
+        <div class="card shadow-sm border-start border-info border-4 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Evcil Hayvanlar</div>
+                <div class="fs-3 fw-bold">@Model.TotalPetCount</div>
+                <a asp-action="Pets" class="small">Görüntüle &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg">
+        <div class="card shadow-sm border-start border-warning border-4 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Onay Bekleyen</div>
+                <div class="fs-3 fw-bold">@Model.PendingAppointmentCount</div>
+                <a asp-controller="Appointments" asp-action="Index" class="small">Görüntüle &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Clinic is not null)
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light fw-semibold">Klinik Bilgileri</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>Adı:</strong> @Model.Clinic.Name</p>
+                    <p class="mb-1"><strong>Adres:</strong> @Model.Clinic.Address</p>
+                    <p class="mb-0"><strong>Telefon:</strong> @Model.Clinic.Phone</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>E-posta:</strong> @(Model.Clinic.Email ?? "-")</p>
+                    <p class="mb-1"><strong>Çalışma Saatleri:</strong> @Model.Clinic.OpeningTime.ToString("HH:mm") - @Model.Clinic.ClosingTime.ToString("HH:mm")</p>
+                    <p class="mb-0"><strong>Açıklama:</strong> @(Model.Clinic.Description ?? "-")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-light fw-semibold">Hizmet Bazlı Randevu ve Ciro Özeti</div>
+    <div class="card-body p-0">
+        @if (Model.RevenueReport.Count == 0)
+        {
+            <p class="text-muted p-3 mb-0">Henüz aktif veya tamamlanmış randevu bulunmamaktadır.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Hizmet</th>
+                            <th>Toplam Randevu</th>
+                            <th>Tamamlanan</th>
+                            <th class="text-end">Toplam Ciro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.RevenueReport)
+                        {
+                            <tr>
+                                <td>@item.ServiceName</td>
+                                <td>@item.AppointmentCount</td>
+                                <td>@item.CompletedCount</td>
+                                <td class="text-end fw-semibold">@item.TotalRevenue.ToString("N2") TL</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
