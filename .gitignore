@@ -406,3 +406,4 @@ appsettings.Development.json
 # Fotoğraflar Yüklenmesin
 uploads/*
 !uploads/.gitkeep
+*.jpeg
