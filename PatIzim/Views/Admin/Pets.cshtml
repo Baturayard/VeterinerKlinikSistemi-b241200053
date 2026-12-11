@@ -38,13 +38,14 @@
                     <th>Kilo</th>
                     <th>Sahibi</th>
                     <th>Aşı / Randevu</th>
+                    <th class="text-end">İşlem</th>
                 </tr>
             </thead>
             <tbody>
                 @if (Model.Pets.Count == 0)
                 {
                     <tr>
-                        <td colspan="6" class="text-muted text-center py-4">Kayıtlı evcil hayvan bulunamadı.</td>
+                        <td colspan="7" class="text-muted text-center py-4">Kayıtlı evcil hayvan bulunamadı.</td>
                     </tr>
                 }
                 else

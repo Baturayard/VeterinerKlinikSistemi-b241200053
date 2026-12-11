@@ -47,6 +47,9 @@
                                 <li class="nav-item">
                                     <a class="nav-link" asp-controller="Admin" asp-action="Pets">Evcil Hayvanlar</a>
                                 </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Vaccinations" asp-action="Index">Aşı Kayıtları</a>
+                                </li>
 
                             }
                             else if (User.IsInRole(RoleNames.Veterinarian))

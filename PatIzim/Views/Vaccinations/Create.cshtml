@@ -1,0 +1,61 @@
+﻿@model VaccinationFormViewModel
+@{
+    ViewData["Title"] = "Yeni Aşı Kaydı";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Yeni Aşı Kaydı Ekle</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">&larr; Aşı Kayıtlarına Dön</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="PetId" class="form-label"></label>
+                    <select asp-for="PetId" asp-items="Model.PetOptions" class="form-select">
+                        <option value="">-- Evcil Hayvan Seçiniz --</option>
+                    </select>
+                    <span asp-validation-for="PetId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="VeterinarianId" class="form-label"></label>
+                    <select asp-for="VeterinarianId" asp-items="Model.VeterinarianOptions" class="form-select">
+                        <option value="">-- Seçiniz (Opsiyonel) --</option>
+                    </select>
+                    <span asp-validation-for="VeterinarianId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="VaccineName" class="form-label"></label>
+                    <input asp-for="VaccineName" class="form-control" placeholder="Örn: Kuduz Aşısı, Karma Aşı" />
+                    <span asp-validation-for="VaccineName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="AdministeredDate" class="form-label"></label>
+                    <input asp-for="AdministeredDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                    <span asp-validation-for="AdministeredDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="NextDueDate" class="form-label"></label>
+                    <input asp-for="NextDueDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                    <span asp-validation-for="NextDueDate" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Notes" class="form-label"></label>
+                    <textarea asp-for="Notes" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="Notes" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
