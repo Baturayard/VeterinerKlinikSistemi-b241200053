@@ -1,0 +1,111 @@
+﻿@using PatIzim.Models.Entities
+@model AppointmentListViewModel
+@{
+    ViewData["Title"] = User.IsInRole(RoleNames.Admin) ? "Tüm Randevular" : "Randevularım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">@ViewData["Title"]</h2>
+        <small class="text-muted">Toplam @Model.Appointments.Count randevu listeleniyor</small>
+    </div>
+    <div class="d-flex gap-2">
+        @if (User.IsInRole(RoleNames.Admin))
+        {
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary">&larr; Admin Paneline Dön</a>
+        }
+        else if (User.IsInRole(RoleNames.Member))
+        {
+            <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
+        }
+    </div>
+</div>
+
+<div class="mb-3 d-flex flex-wrap gap-2">
+    <a asp-action="Index" class="btn btn-sm @(Model.SelectedStatus == null ? "btn-dark" : "btn-outline-dark")">Tümü</a>
+    @foreach (AppointmentStatus st in Enum.GetValues(typeof(AppointmentStatus)))
+    {
+        <a asp-action="Index" asp-route-status="@st"
+           class="btn btn-sm @(Model.SelectedStatus == st ? "btn-dark" : "btn-outline-secondary")">
+            @AppointmentStatusHelper.ToTurkish(st)
+        </a>
+    }
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Evcil Hayvan</th>
+                    @if (!User.IsInRole(RoleNames.Member))
+                    {
+                        <th>Sahibi</th>
+                    }
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Appointments.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-muted text-center py-4">Gösterilecek randevu bulunamadı.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Appointments)
+                    {
+                        <tr>
+                            <td class="text-nowrap">
+                                <div class="fw-semibold">@item.StartTime.ToString("dd.MM.yyyy")</div>
+                                <small class="text-muted">@item.StartTime.ToString("HH:mm") - @item.EndTime.ToString("HH:mm") (@item.ServiceDurationMinutes dk)</small>
+                            </td>
+                            <td class="fw-semibold">@item.PetName</td>
+                            @if (!User.IsInRole(RoleNames.Member))
+                            {
+                                <td>@item.OwnerName</td>
+                            }
+                            <td>@item.ServiceName</td>
+                            <td>@item.VeterinarianName</td>
+                            <td class="text-nowrap">@item.ServicePrice.ToString("N2") TL</td>
+                            <td>
+                                <span class="badge @AppointmentStatusHelper.ToBadgeClass(item.Status)">
+                                    @AppointmentStatusHelper.ToTurkish(item.Status)
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+
+                                @if ((User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Veterinarian))
+                                    && item.Status == AppointmentStatus.Pending)
+                                {
+                                    <form asp-action="Approve" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                    </form>
+                                    <form asp-action="Reject" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                    </form>
+                                }
+
+                                @if (User.IsInRole(RoleNames.Member)
+                                    && (item.Status == AppointmentStatus.Pending || item.Status == AppointmentStatus.Approved))
+                                {
+                                    <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">İptal Et</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
