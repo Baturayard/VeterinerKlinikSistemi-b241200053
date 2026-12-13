@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using PatIzim.Data;
 using PatIzim.Models.Entities;
 using PatIzim.Services;
+using System.Text;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +18,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // ASP.NET Core Identity + Roller
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    // Ödevdeki "sau" admin şifresi ve sade test şifreleri için esnek politika
+
     options.Password.RequiredLength = 3;
     options.Password.RequireDigit = false;
     options.Password.RequireLowercase = false;
@@ -31,7 +33,52 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
+
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
+
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("Jwt:Key ayarı bulunamadı. appsettings.Development.json dosyasını kontrol edin.");
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "PatIzim";
+var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "PatIzimClients";
+
+builder.Services.AddAuthentication()
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
 
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IClinicManagementService, ClinicManagementService>();
@@ -40,7 +87,7 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Başlangıç verilerini yükle
+// Başlangıç verileri
 await DbInitializer.SeedAsync(app.Services);
 
 if (!app.Environment.IsDevelopment())
