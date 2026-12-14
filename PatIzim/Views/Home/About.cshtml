@@ -1,0 +1,107 @@
+﻿@{
+    ViewData["Title"] = "Hakkımızda";
+}
+
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <span class="clinic-section-badge mb-3">Patİzim Veteriner Kliniği</span>
+            <h1 class="fw-bold clinic-title mb-3">Hakkımızda</h1>
+            <p class="lead clinic-subtitle">
+                Minik dostlarınızın sağlığını ve konforunu önceliğimiz olarak görüyor; modern tanı cihazları,
+                hijyenik muayene alanları ve deneyimli hekim kadromuzla güvenilir veterinerlik hizmeti sunuyoruz.
+            </p>
+            <p class="text-secondary mb-0">
+                Genel muayene, aşılama takibi, diş sağlığı ve cerrahi işlemlerin tamamını randevulu sistemle
+                beklemeden ve stresten uzak bir ortamda gerçekleştiriyoruz.
+            </p>
+        </div>
+    </div>
+
+    <!-- Klinik Fotoğrafları -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="clinic-card h-100">
+                <img src="~/images/klinik-dis.jpeg"
+                     alt="Patİzim Veteriner Kliniği Dış Görünüm"
+                     class="w-100"
+                     style="height: 320px; object-fit: cover;" />
+                <div class="p-4">
+                    <h5 class="fw-semibold clinic-title mb-1">Kliniğimiz</h5>
+                    <p class="text-secondary small mb-0">
+                        Kolay ulaşılabilir konumumuz ve ferah giriş alanımızla hizmetinizdeyiz.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="clinic-card h-100">
+                <img src="~/images/klinik-ic.jpeg"
+                     alt="Patİzim Veteriner Kliniği İç Mekan"
+                     class="w-100"
+                     style="height: 320px; object-fit: cover;" />
+                <div class="p-4">
+                    <h5 class="fw-semibold clinic-title mb-1">Muayene ve Bekleme Alanımız</h5>
+                    <p class="text-secondary small mb-0">
+                        Hijyenik muayene odaları ve dostlarımız için sakin bir iç ortam.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr class="clinic-divider my-5" />
+
+
+    <section id="neredeyiz" class="pt-2">
+        <span class="clinic-section-badge mb-2">Konum & İletişim</span>
+        <h2 class="fw-bold clinic-title mb-4">Neredeyiz?</h2>
+
+        <div class="row g-4 align-items-stretch">
+
+            <div class="col-lg-5">
+                <div class="clinic-info-box h-100 p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-semibold clinic-title mb-3">İletişim Bilgileri</h5>
+                        <p class="mb-3 text-secondary">
+                            <strong class="clinic-subtitle d-block">Adres</strong>
+                            Poftik Mah. Atatürk Cad. No: 16, Merkez
+                        </p>
+                        <p class="mb-3 text-secondary">
+                            <strong class="clinic-subtitle d-block">Telefon</strong>
+                            0264 555 01 01
+                        </p>
+                        <p class="mb-0 text-secondary">
+                            <strong class="clinic-subtitle d-block">Çalışma Saatleri</strong>
+                            Haftaiçi - Haftasonu: 09:00 - 18:00
+                        </p>
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="https://maps.google.com/?q=40.7420,30.3327"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-clinic w-100 py-2">
+                            Google Haritalar'da Yol Tarifi Al
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- İnteraktif Harita -->
+            <div class="col-lg-7">
+                <div class="clinic-card h-100" style="min-height: 340px;">
+                    <iframe src="https://www.google.com/maps?q=40.7420,30.3327&hl=tr&z=15&output=embed"
+                            width="100%"
+                            height="100%"
+                            style="border: 0; min-height: 340px; display: block;"
+                            allowfullscreen=""
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

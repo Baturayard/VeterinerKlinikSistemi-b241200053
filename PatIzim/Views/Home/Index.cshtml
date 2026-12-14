@@ -1,8 +1,184 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var clinicName = Model.Clinic?.Name ?? "Patİzim Veteriner Kliniği";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@functions {
+    private static string? GetServiceImageUrl(string serviceName)
+    {
+        var key = serviceName.Trim().ToLower(new System.Globalization.CultureInfo("tr-TR"));
+        return key switch
+        {
+            var k when k.Contains("genel muayene") || k.Contains("muayene") => "/images/services/genelmuayene.jpeg",
+            var k when k.Contains("kısırlaştırma") => "/images/services/kisir.jpeg",
+            var k when k.Contains("diş") => "/images/services/distemizlik.jpeg",
+            var k when k.Contains("aşı") => "/images/services/asifoto.jpeg",
+            _ => null
+        };
+    }
+}
+
+<section class="hero-panel rounded-4 p-4 p-md-5 mb-5 text-white">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge hero-badge mb-3 px-3 py-2 fw-medium">
+                Randevu ve Hasta Takip Sistemi
+            </span>
+            <h1 class="display-6 fw-bold mb-3">@clinicName</h1>
+            <p class="lead hero-subtitle mb-4">
+                @(Model.Clinic?.Description ?? "Evcil hayvanlarınız için randevu planlama, aşı takibi ve muayene kayıtlarını tek panelden yönetin.")
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-clinic-light px-4">Üye Ol</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light px-4">Giriş Yap</a>
+                }
+                else if (User.IsInRole(RoleNames.Admin))
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-clinic-light px-4">Admin Paneline Git</a>
+                    <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-light px-4">Tüm Randevular</a>
+                }
+                else if (User.IsInRole(RoleNames.Veterinarian))
+                {
+                    <a asp-controller="Appointments" asp-action="Index" class="btn btn-clinic-light px-4">Randevularım</a>
+                    <a asp-controller="Vaccinations" asp-action="Index" class="btn btn-outline-light px-4">Aşı Kayıtları</a>
+                }
+                else
+                {
+                    <a asp-controller="Appointments" asp-action="Create" class="btn btn-clinic-light px-4">Hemen Randevu Al</a>
+                    <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-light px-4">Evcil Hayvanlarım</a>
+                }
+            </div>
+        </div>
+
+        @if (Model.Clinic is not null)
+        {
+            <div class="col-lg-4">
+                <div class="hero-info-box rounded-3 p-4">
+                    <div class="small text-uppercase hero-info-label mb-3">Klinik Bilgileri</div>
+                    <div class="mb-2">
+                        <div class="small text-white-50">Çalışma Saatleri</div>
+                        <div class="fw-semibold">
+                            @Model.Clinic.OpeningTime.ToString("HH:mm") - @Model.Clinic.ClosingTime.ToString("HH:mm")
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="small text-white-50">Telefon</div>
+                        <div class="fw-semibold">@Model.Clinic.Phone</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="small text-white-50">Adres</div>
+                        <div>@Model.Clinic.Address</div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Clinic.Email))
+                    {
+                        <div>
+                            <div class="small text-white-50">E-posta</div>
+                            <div>@Model.Clinic.Email</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+            <h2 class="h4 fw-bold section-title mb-1">Sunulan Hizmetler</h2>
+            <p class="text-muted small mb-0">Klinikte aktif olarak verilen muayene, aşılama ve bakım hizmetleri</p>
+        </div>
+        @if (User.Identity?.IsAuthenticated == true && User.IsInRole(RoleNames.Member))
+        {
+            <a asp-controller="Appointments" asp-action="Create" class="btn btn-sm btn-primary">Randevu Al &rarr;</a>
+        }
+    </div>
+
+    @if (Model.Services.Count == 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-muted text-center py-4">Henüz aktif hizmet tanımlanmamıştır.</div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var service in Model.Services)
+            {
+                var imageUrl = GetServiceImageUrl(service.Name);
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 surface-card overflow-hidden">
+                        @if (!string.IsNullOrEmpty(imageUrl))
+                        {
+                            <div class="service-img-wrap">
+                                <img src="@imageUrl" alt="@service.Name" class="service-card-img" loading="lazy" />
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="service-img-placeholder d-flex align-items-center justify-content-center">
+                                <span class="fw-semibold">@service.Name</span>
+                            </div>
+                        }
+
+                        <div class="card-body d-flex flex-column">
+                            <h3 class="h6 fw-bold clinic-heading mb-2">@service.Name</h3>
+                            <p class="text-muted small flex-grow-1 mb-3">
+                                @(string.IsNullOrWhiteSpace(service.Description) ? "Detaylı veteriner hekim hizmeti." : service.Description)
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+                                <span class="badge badge-clinic-soft fw-medium">@service.DurationMinutes dk</span>
+                                <span class="fw-bold clinic-price">@service.Price.ToString("N2") TL</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<section class="mb-4">
+    <div class="mb-3">
+        <h2 class="h4 fw-bold section-title mb-1">Veteriner Hekimlerimiz</h2>
+        <p class="text-muted small mb-0">Uzmanlık alanları ve verdikleri klinik hizmetler</p>
+    </div>
+
+    @if (Model.Veterinarians.Count == 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-muted text-center py-4">Henüz aktif veteriner hekim bulunmamaktadır.</div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var vet in Model.Veterinarians)
+            {
+                <div class="col-md-6">
+                    <div class="card h-100 surface-card">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <h3 class="h6 fw-bold clinic-heading mb-0">@vet.FullName</h3>
+                                <span class="badge badge-clinic-soft fw-medium">@vet.Specialty</span>
+                            </div>
+                            <p class="text-muted small mt-2 mb-3 flex-grow-1">
+                                @(string.IsNullOrWhiteSpace(vet.Bio) ? "Kliniğimizde görevli veteriner hekim." : vet.Bio)
+                            </p>
+                            <div class="d-flex flex-wrap gap-1 pt-2 border-top">
+                                @foreach (var vs in vet.VeterinarianServices.Where(x => x.Service != null && x.Service.IsActive))
+                                {
+                                    <span class="badge bg-light text-dark border fw-normal">@vs.Service!.Name</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

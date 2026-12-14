@@ -1,4 +1,11 @@
-﻿<!DOCTYPE html> 
+﻿@{
+    var roleThemeClass = User.Identity?.IsAuthenticated == true
+        ? (User.IsInRole(RoleNames.Admin) ? "theme-admin"
+            : User.IsInRole(RoleNames.Veterinarian) ? "theme-vet"
+            : string.Empty)
+        : string.Empty;
+}
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
@@ -9,11 +16,16 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/PatIzim.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100 @roleThemeClass">
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom shadow-sm mb-3">
+        <nav class="navbar navbar-expand-lg navbar-light clinic-navbar border-bottom mb-4">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">Patİzim</a>
+                <a class="navbar-brand d-flex align-items-center py-0 me-4" asp-controller="Home" asp-action="Index" title="Patİzim Veteriner Kliniği">
+                    <span class="brand-logo-frame">
+                        <img src="~/images/patizim.jpeg" alt="Patİzim Veteriner Kliniği" class="brand-logo-img" />
+                    </span>
+                </a>
+
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
                         aria-controls="mainNavbar" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
@@ -39,9 +51,6 @@
                                     <a class="nav-link" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Appointments" asp-action="Index">Tüm Randevular</a>
-                                </li>
-                                <li class="nav-item">
                                     <a class="nav-link" asp-controller="Admin" asp-action="Members">Üyeler</a>
                                 </li>
                                 <li class="nav-item">
@@ -50,7 +59,9 @@
                                 <li class="nav-item">
                                     <a class="nav-link" asp-controller="Vaccinations" asp-action="Index">Aşı Kayıtları</a>
                                 </li>
-
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Appointments" asp-action="Index">Randevular</a>
+                                </li>
                             }
                             else if (User.IsInRole(RoleNames.Veterinarian))
                             {
@@ -74,13 +85,23 @@
                                 </li>
                             }
                         }
+
+                        @if (!User.IsInRole(RoleNames.Admin) && !User.IsInRole(RoleNames.Veterinarian))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="About">Hakkımızda</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="About" asp-fragment="neredeyiz">Neredeyiz?</a>
+                            </li>
+                        }
                     </ul>
 
-                    <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item me-2">
-                                <span class="navbar-text text-light small">
+                            <li class="nav-item">
+                                <span class="navbar-text clinic-user-pill small">
                                     @User.Identity.Name
                                     @if (User.IsInRole(RoleNames.Admin))
                                     {
@@ -88,24 +109,24 @@
                                     }
                                     else if (User.IsInRole(RoleNames.Veterinarian))
                                     {
-                                        <span class="badge bg-info text-dark ms-1">Veteriner</span>
+                                        <span class="badge badge-clinic-teal ms-1">Veteriner</span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-success ms-1">Üye</span>
+                                        <span class="badge badge-clinic-soft ms-1">Üye</span>
                                     }
                                 </span>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-light btn-sm">Çıkış Yap</button>
+                                    <button type="submit" class="btn btn-outline-navy btn-sm">Çıkış Yap</button>
                                 </form>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item me-2">
-                                <a class="btn btn-outline-light btn-sm" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                            <li class="nav-item">
+                                <a class="btn btn-outline-navy btn-sm" asp-controller="Account" asp-action="Login">Giriş Yap</a>
                             </li>
                             <li class="nav-item">
                                 <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Üye Ol</a>
@@ -117,7 +138,7 @@
         </nav>
     </header>
 
-    <div class="container">
+    <div class="container flex-grow-1">
         @if (TempData["Success"] is string successMessage)
         {
             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -133,14 +154,15 @@
             </div>
         }
 
-        <main role="main" class="pb-4">
+        <main role="main" class="pb-5">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted py-3 mt-auto">
-        <div class="container text-center small">
-            &copy; 2026 - Patİzim Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+    <footer class="footer border-top py-3 mt-auto">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center small text-muted">
+            <span>&copy; 2026 - Patİzim Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+            <span>Serdivan, Sakarya</span>
         </div>
     </footer>
 

@@ -5,6 +5,7 @@ using PatIzim.Models.Entities;
 using PatIzim.Services;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -83,6 +84,18 @@ builder.Services.AddAuthentication()
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IClinicManagementService, ClinicManagementService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("McpBearer", policy =>
+    {
+        policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme);
+        policy.RequireAuthenticatedUser();
+    });
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -108,6 +121,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapMcp("/mcp").RequireAuthorization("McpBearer");
 
 app.Run();
 app.UseHttpsRedirection();

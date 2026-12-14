@@ -71,6 +71,16 @@
                                 <span class="badge bg-info text-dark me-1">@pet.VaccinationCount Aşı</span>
                                 <span class="badge bg-secondary">@pet.AppointmentCount Randevu</span>
                             </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-controller="Pets" asp-action="Details" asp-route-id="@pet.Id"
+                                   class="btn btn-sm btn-outline-primary">Detay &amp; Aşılar</a>
+                                <a asp-controller="Pets" asp-action="Edit" asp-route-id="@pet.Id"
+                                   class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                <form asp-controller="Pets" asp-action="Delete" asp-route-id="@pet.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('@pet.Name kaydını silmek istediğinize emin misiniz?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
                         </tr>
                     }
                 }
