@@ -157,6 +157,7 @@ public class AdminMemberListItemViewModel
     public DateTime CreatedAt { get; set; }
     public List<string> PetNames { get; set; } = new();
     public int AppointmentCount { get; set; }
+    public bool IsSuspended { get; set; }
 }
 
 public class AdminPetListItemViewModel

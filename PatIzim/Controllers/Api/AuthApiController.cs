@@ -32,6 +32,8 @@ public class AuthApiController : ControllerBase
         var user = await _userManager.FindByEmailAsync(request.Email.Trim());
         if (user is null || !await _userManager.CheckPasswordAsync(user, request.Password))
             return Unauthorized(new { message = "E-posta adresi veya şifre hatalı." });
+        if (await _userManager.IsLockedOutAsync(user))
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Hesabınız yönetici tarafından askıya alınmıştır." });
 
         var roles = (await _userManager.GetRolesAsync(user)).ToList();
 

@@ -51,6 +51,12 @@ public class AccountController : Controller
             return RedirectToAction("Index", "Home");
         }
 
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, "Hesabınız yönetici tarafından askıya alınmıştır.");
+            return View(model);
+        }
+
         ModelState.AddModelError(string.Empty, "E-posta adresi veya şifre hatalı.");
         return View(model);
     }

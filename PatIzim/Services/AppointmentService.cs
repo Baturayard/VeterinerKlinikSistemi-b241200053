@@ -230,6 +230,9 @@ public class AppointmentService : IAppointmentService
         if (appointment.Status != AppointmentStatus.Pending)
             return ServiceResult.Fail("Yalnızca 'Bekliyor' durumundaki randevular onaylanabilir veya reddedilebilir.");
 
+        if (approve && appointment.StartTime <= DateTime.Now)
+            return ServiceResult.Fail("Başlangıç saati geçmiş bir randevu onaylanamaz.");
+
         appointment.Status = approve ? AppointmentStatus.Approved : AppointmentStatus.Rejected;
         await _context.SaveChangesAsync();
 
@@ -275,6 +278,9 @@ public class AppointmentService : IAppointmentService
 
         if (appointment.Status is not (AppointmentStatus.Pending or AppointmentStatus.Approved))
             return ServiceResult.Fail("Geçerli durumdaki bir randevu iptal edilemez.");
+        
+        if (appointment.StartTime <= DateTime.Now)
+            return ServiceResult.Fail("Başlangıç saati gelmiş veya geçmiş bir randevu iptal edilemez.");
 
         appointment.Status = AppointmentStatus.Cancelled;
         await _context.SaveChangesAsync();

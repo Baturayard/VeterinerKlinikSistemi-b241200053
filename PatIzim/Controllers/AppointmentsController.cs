@@ -112,15 +112,20 @@ public class AppointmentsController : Controller
         if (!IsAdmin && !isOwner && !isAssignedVet)
             return Forbid();
 
+        var isPast = appointment.StartTime <= DateTime.Now;
         var canManageAsVetOrAdmin = IsAdmin || isAssignedVet;
 
         var model = new AppointmentDetailsViewModel
         {
             Appointment = appointment,
-            CanApproveOrReject = canManageAsVetOrAdmin && appointment.Status == AppointmentStatus.Pending,
+            CanApprove = canManageAsVetOrAdmin && appointment.Status == AppointmentStatus.Pending && !isPast,
+            CanReject = canManageAsVetOrAdmin && appointment.Status == AppointmentStatus.Pending,
             CanComplete = canManageAsVetOrAdmin && appointment.Status == AppointmentStatus.Approved,
-            CanCancel = (IsAdmin || isOwner) && appointment.Status is AppointmentStatus.Pending or AppointmentStatus.Approved,
-            CanDelete = IsAdmin
+            CanCancel = (IsAdmin || isOwner)
+                && appointment.Status is (AppointmentStatus.Pending or AppointmentStatus.Approved)
+                && !isPast,
+            CanDelete = IsAdmin,
+            IsExpiredPending = appointment.Status == AppointmentStatus.Pending && isPast
         };
 
         return View(model);

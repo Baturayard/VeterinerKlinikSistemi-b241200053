@@ -92,11 +92,22 @@
         <div class="card shadow-sm">
             <div class="card-header bg-light fw-semibold">İşlemler</div>
             <div class="card-body d-grid gap-2">
-                @if (Model.CanApproveOrReject)
+                @if (Model.IsExpiredPending)
+                {
+                    <div class="alert alert-secondary py-2 small mb-2">
+                        Bu randevu talebinin başlangıç saati geçtiği için artık onaylanamaz.
+                    </div>
+                }
+
+                @if (Model.CanApprove)
                 {
                     <form asp-action="Approve" asp-route-id="@app.Id" method="post">
                         <button type="submit" class="btn btn-success w-100">Randevuyu Onayla</button>
                     </form>
+                }
+
+                @if (Model.CanReject)
+                {
                     <form asp-action="Reject" asp-route-id="@app.Id" method="post">
                         <button type="submit" class="btn btn-outline-danger w-100">Randevuyu Reddet</button>
                     </form>
@@ -119,7 +130,7 @@
                     </form>
                 }
 
-                @if (!Model.CanApproveOrReject && !Model.CanCancel && !Model.CanDelete)
+                @if (!Model.CanApprove && !Model.CanReject && !Model.CanCancel && !Model.CanDelete)
                 {
                     <span class="text-muted small">Bu randevu için yapılabilecek ek işlem bulunmamaktadır.</span>
                 }

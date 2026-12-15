@@ -54,10 +54,12 @@ public class CreateAppointmentViewModel
 public class AppointmentDetailsViewModel
 {
     public Appointment Appointment { get; set; } = null!;
-    public bool CanApproveOrReject { get; set; }
+    public bool CanApprove { get; set; }
+    public bool CanReject { get; set; }
     public bool CanComplete { get; set; }
     public bool CanCancel { get; set; }
     public bool CanDelete { get; set; }
+    public bool IsExpiredPending { get; set; }
 }
 
 public static class AppointmentStatusHelper

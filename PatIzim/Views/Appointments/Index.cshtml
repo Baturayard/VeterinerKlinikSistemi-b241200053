@@ -61,6 +61,7 @@
                 {
                     @foreach (var item in Model.Appointments)
                     {
+                        var isPast = item.StartTime <= DateTime.Now;
                         <tr>
                             <td class="text-nowrap">
                                 <div class="fw-semibold">@item.StartTime.ToString("dd.MM.yyyy")</div>
@@ -78,6 +79,10 @@
                                 <span class="badge @AppointmentStatusHelper.ToBadgeClass(item.Status)">
                                     @AppointmentStatusHelper.ToTurkish(item.Status)
                                 </span>
+                                @if (item.Status == AppointmentStatus.Pending && isPast)
+                                {
+                                    <span class="badge bg-secondary ms-1">Süresi Geçti</span>
+                                }
                             </td>
                             <td class="text-end text-nowrap">
                                 <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detay</a>
@@ -85,16 +90,20 @@
                                 @if ((User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Veterinarian))
                                     && item.Status == AppointmentStatus.Pending)
                                 {
-                                    <form asp-action="Approve" asp-route-id="@item.Id" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-success">Onayla</button>
-                                    </form>
+                                    if (!isPast)
+                                    {
+                                        <form asp-action="Approve" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                        </form>
+                                    }
                                     <form asp-action="Reject" asp-route-id="@item.Id" method="post" class="d-inline">
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
                                     </form>
                                 }
 
                                 @if (User.IsInRole(RoleNames.Member)
-                                    && (item.Status == AppointmentStatus.Pending || item.Status == AppointmentStatus.Approved))
+                                    && (item.Status == AppointmentStatus.Pending || item.Status == AppointmentStatus.Approved)
+                                    && !isPast)
                                 {
                                     <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline"
                                           onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
