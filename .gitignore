@@ -404,6 +404,6 @@ FodyWeavers.xsd
 appsettings.Development.json
 
 # Fotoğraflar Yüklenmesin
-uploads/*
-!uploads/.gitkeep
-*.jpeg
+**/wwwroot/uploads/pets/*
+!**/wwwroot/uploads/pets/.gitkeep
+
