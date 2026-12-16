@@ -29,7 +29,7 @@ public static class DbInitializer
         // Admin kullanıcısı 
         const string adminEmail = "b241200053@ogr.sakarya.edu.tr";
         await EnsureUserAsync(userManager, adminEmail, "sau", "Sistem Yöneticisi", RoleNames.Admin);
-
+        await EnsureUserAsync(userManager, "b241200053@sakarya.edu.tr", "sau", "Sistem Yöneticisi", RoleNames.Admin);
         // Test için örnek Veteriner ve Üye hesapları
         var vetUser1 = await EnsureUserAsync(userManager, "dr.ayse@patizim.com", "vet123", "Dr. Ayşe Yılmaz", RoleNames.Veterinarian);
         var vetUser2 = await EnsureUserAsync(userManager, "dr.mehmet@patizim.com", "vet123", "Dr. Mehmet Kaya", RoleNames.Veterinarian);
